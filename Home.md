@@ -1,5 +1,14 @@
 # polar-bear-hft-crypto Wiki
 
+> **Polar Bear Systems** · Technology Lead · [Murtaza Ali Imtiaz](https://github.com/murtazaai) · July 2019 – present
+> Proprietary software - see [LICENSE](https://github.com/murtazaai/polar-bear-rig-hft/blob/main/LICENSE)
+
+[![Rust](https://img.shields.io/badge/rust-1.85.0+-orange)](https://www.rust-lang.org/)
+[![Edition](https://img.shields.io/badge/Edition-2024-blue)](https://doc.rust-lang.org/edition-guide/)
+[![rig-core](https://img.shields.io/badge/rig--core-0.36+-purple)](https://rig.rs)
+[![Solana](https://img.shields.io/badge/Solana-Devnet-9945FF)](https://solana.com)
+[![License: PBS](https://img.shields.io/badge/license-PBS-blue)](https://github.com/murtazaai/polar-bear-rig-onchain/blob/main/LICENSE-PBS)
+
 > **Cryptographic signing layer for high-frequency trading**  
 > ECDSA / Ed25519 forward-engineering · 7-exchange API authentication · Rig (ARC) AI agent  
 > Polar Bear Systems · Technology Lead: Murtaza Ali Imtiaz
