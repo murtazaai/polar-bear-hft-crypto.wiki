@@ -156,4 +156,4 @@ pub struct SignedRequest {
 | `#[ignore]` on live tests | Prevents CI failures when `ANTHROPIC_API_KEY` is absent |
 | `^` semver version pins | Avoids resolver conflicts from over-constraining transitive deps |
 | `strip = "debuginfo"` in release | Reduces binary size; mirrors rig upstream release profile |
-| No `Arc<Client>` in `HftAgent` | `Arc` prevents `.agent()` method resolution in rig-core ≥ 0.36; client is consumed per call |
+| No `Arc<Client>` in `HftAgent` | `Arc<Client>` cannot resolve `.agent()` in rig-core ≥ 0.36; `CompletionClient` + `ProviderClient` must be explicitly imported from `rig_core` |

@@ -38,12 +38,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 **Tests**
 
-- `tests/providers/anthropic.rs` - live Anthropic integration tests (`#[ignore]`); 3 tests covering JSON structure, action enum, risk level enum
+- `tests/providers/anthropic.rs` - live Anthropic integration tests (`#[ignore]`); 3 tests covering JSON structure, action enum, risk-level enum
 
 **IDE / tooling**
 
-- `.zed/tasks.json` - 10 pre-configured Zed task entries (build, test, lint, fmt, examples)
-- `.zed/debug.json` - CodeLLDB debug launch configuration for the binary
+- `.zed/settings.json` - project-local Zed settings: rust-analyzer (clippy check command, separate analyzer target dir), format-on-save, inlay hints, terminal env injection
+- `.zed/tasks.json` - 29 pre-configured Zed task entries (check, fmt, clippy, build, test, run, examples, doc, maintenance, CI gate)
+- `.zed/debug.json` - 12 CodeLLDB debug configurations (CLI subcommands, ai-agent feature, release binary, test binaries, examples, attach-to-PID)
 
 ### Changed
 
@@ -81,8 +82,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
-- **Fix 1 - `Arc<anthropic::Client>` in `HftAgent::new()`**: Removed `Arc` wrapper and `use std::sync::Arc`. `Arc<Client>` cannot resolve `.agent()` in rig-core ≥ 0.36. Client is stored directly.
-- **Fix 2 - Missing `CompletionClient` + `ProviderClient` imports**: Added `use rig::client::{CompletionClient, ProviderClient}` to `src/agent/hft_agent.rs`. Both traits must be in scope for `.agent()` to resolve.
+- **Fix 1 - `Arc<anthropic::Client>` in `HftAgent::new()`**: Removed `Arc` wrapper and `use std::sync::Arc`. `Arc<Client>` cannot resolve `.agent()` in rig-core ≥ 0.36. Client is stored as `anthropic::Client` directly.
+- **Fix 2 - Missing `CompletionClient` + `ProviderClient` imports**: Added `use rig_core::client::{CompletionClient, ProviderClient}` to `src/agent/hft_agent.rs`. Both traits must be in scope for `.agent()` to resolve.
 - **Fix 3 - Exact `=` version pins**: Relaxed `ed25519-dalek = "=2.1.1"`, `hmac = "=0.12.1"`, `sha2 = "=0.10.9"`, `clap = "=4.4.18"` to `^` ranges.
 - **Fix 4 - `thiserror` version**: Bumped from `1.0` to `^2`.
 - **Fix 5 - Missing `dotenvy`**: Added `dotenvy = "^0.15"` for `.env` file loading in development and examples.

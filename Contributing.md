@@ -21,7 +21,7 @@
 git clone https://github.com/murtazaai/polar-bear-hft-crypto
 cd polar-bear-hft-crypto
 cp .env.example .env
-# Optional: add ANTHROPIC_API_KEY for ai-agent tests
+# Optional: add ANTHROPIC_API_KEY=sk-ant-... for ai-agent tests
 ```
 
 ---
@@ -34,6 +34,7 @@ cp .env.example .env
 cargo build                          # debug
 cargo build --release                # optimised
 cargo build --features ai-agent      # with AI agent
+cargo build --all-features           # docs.rs parity
 ```
 
 ### Test
@@ -42,7 +43,17 @@ cargo build --features ai-agent      # with AI agent
 cargo test                           # all deterministic tests
 cargo test --test crypto_tests       # crypto primitives only
 cargo test --test exchange_auth_tests # exchange adapters only
+cargo test --workspace -- --nocapture --test-threads=4  # with log output
 ```
+
+### Live provider tests (API key required)
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-... \
+    cargo test --test providers --features ai-agent -- --ignored --test-threads=1
+```
+
+Use `--test-threads=1` to avoid concurrent API calls hitting rate limits.
 
 ### Format
 
@@ -54,15 +65,37 @@ cargo fmt --all -- --check           # check without modifying (CI mode)
 ### Lint
 
 ```bash
-cargo clippy --all-targets -- -D warnings
-cargo clippy --all-targets --features ai-agent -- -D warnings
+cargo clippy --all-targets -- -D warnings \
+  -A clippy::module_name_repetitions \
+  -A clippy::must_use_candidate \
+  -A clippy::missing_errors_doc
+
+cargo clippy --all-targets --features ai-agent -- -D warnings \
+  -A clippy::module_name_repetitions \
+  -A clippy::must_use_candidate \
+  -A clippy::missing_errors_doc
 ```
 
 ### Docs
 
 ```bash
 cargo doc --open
+RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo doc  # CI equivalent
 ```
+
+### CI gate (run everything locally before pushing)
+
+```bash
+cargo fmt --all -- --check
+cargo check --all-targets
+cargo clippy --all-targets -- -D warnings \
+  -A clippy::module_name_repetitions \
+  -A clippy::must_use_candidate \
+  -A clippy::missing_errors_doc
+cargo test --workspace -- --test-threads=8
+```
+
+This sequence is also available as the `🚦 CI gate - fmt·check·clippy·test` task in Zed.
 
 ---
 
@@ -75,14 +108,14 @@ cargo doc --open
 | Imports | Crate-level granularity; `std` → external → local grouping |
 | Doc comments | `//!` for module-level; `///` for items. Never `///` on macro invocation sites (triggers `unused_doc_comments`) |
 | Error handling | `anyhow::Result` throughout; propagate with `?`; no `unwrap` in library code |
-| Version pins | Use `^` semver ranges; never `=` exact pins in production code |
+| Version pins | Use `^` semver ranges; never `=` exact pins |
 
 ### Import style for rig-core
 
-When working with the `ai-agent` feature, both `CompletionClient` and `ProviderClient` must be in scope for `.agent()` to resolve on `anthropic::Client` in rig-core ≥ 0.36:
+When working with the `ai-agent` feature, both `CompletionClient` and `ProviderClient` must be in scope for `.agent()` to resolve on `anthropic::Client` in rig-core ≥ 0.36. Import from `rig_core` (the crate name), not `rig`:
 
 ```rust
-use rig::{
+use rig_core::{
     client::{CompletionClient, ProviderClient},
     completion::Prompt,
     providers::anthropic,
@@ -93,17 +126,18 @@ use rig::{
 
 ## Adding a new exchange adapter
 
-1. **Add the crate** to `[dependencies]` in `Cargo.toml` if needed.
+1. **Add any required crate** to `[dependencies]` in `Cargo.toml` if needed.
 2. **Create `src/exchange/<exchange>.rs`**:
-   - Add a module-level `//!` doc comment documenting the full signing scheme step-by-step
-   - Implement the `ExchangeAuth` trait: `sign_order`, `sign_balance_query`, `exchange_name`
-   - Add `#[cfg(test)] mod tests` covering all `sign_*` methods with dry-run credentials
+   - Add a module-level `//!` doc comment documenting the full signing scheme step-by-step (see existing files as models)
+   - Implement `ExchangeAuth`: `sign_order`, `sign_balance_query`, `exchange_name`
+   - Add a `from_env()` constructor with dry-run fallback values
+   - Add `#[cfg(test)] mod tests` with dry-run credentials covering all `sign_*` methods
 3. **Declare the module** in `src/exchange/mod.rs`: `pub mod <exchange>;`
 4. **Add integration tests** in `tests/exchange_auth_tests.rs`:
-   - Add a dry-run fixture helper function
-   - Assert all exchange-specific required headers are present
-   - Assert signature format matches the exchange spec (hex length, base64 length, etc.)
-5. **Update the demo** in `examples/exchange_demo.rs` to include the new exchange.
+   - Fixture helper function returning a dry-run instance
+   - Assert all exchange-specific headers are present
+   - Assert signature format (hex 64 chars, base64 44 chars, etc.)
+5. **Update `examples/exchange_demo.rs`** to include the new exchange
 6. **Update documentation**:
    - Add a row to the exchange table in `README.md`
    - Add a section to the [Exchange Authentication](Exchange-Authentication) wiki page
@@ -116,12 +150,13 @@ use rig::{
 [ ] src/exchange/<exchange>.rs - //! signing-scheme doc block
 [ ] ExchangeAuth impl: sign_order, sign_balance_query, exchange_name
 [ ] Credentials struct (HmacCredentials or custom) + from_env() fallback
-[ ] Unit tests in the module file covering all sign_* methods
+[ ] Unit tests covering all sign_* methods with dry-run credentials
 [ ] pub mod <exchange>; in src/exchange/mod.rs
 [ ] Fixture helper + tests in tests/exchange_auth_tests.rs
 [ ] examples/exchange_demo.rs updated
 [ ] README.md exchange table updated
 [ ] CHANGELOG.md entry added
+[ ] FILE_STRUCTURE.md updated
 ```
 
 ---
@@ -129,9 +164,9 @@ use rig::{
 ## Adding a new cryptographic primitive
 
 1. **Create `src/crypto/<primitive>.rs`** with:
-   - A module-level `//!` doc block containing the full algorithm walkthrough (domain parameters, key gen, sign, verify) derived from the primary specification
-   - A signer struct and standalone verifier struct (separate types keep private-key operations distinct from public-key operations)
-   - Unit tests including any available NIST or RFC test vectors
+   - A module-level `//!` doc block: domain parameters, key gen, sign, verify - derived from the primary specification
+   - Signer struct + standalone verifier struct (separation keeps private-key operations distinct)
+   - NIST or RFC test vectors where available
 2. **Declare the module** in `src/crypto/mod.rs`
 3. **Add integration tests** in `tests/crypto_tests.rs`
 4. **Update `docs/dsa_math.md`** with the mathematical reference
@@ -163,7 +198,7 @@ Follow the [Conventional Commits](https://www.conventionalcommits.org/) style:
 ```
 feat(exchange): add Deribit HMAC-SHA256 adapter
 fix(agent): remove Arc wrapper on anthropic::Client
-docs(wiki): add exchange authentication deep-dive
+docs(wiki): update exchange authentication deep-dive
 test(crypto): add NIST RFC 4231 §4.3 HMAC test vector
 chore(deps): bump thiserror to ^2
 ```

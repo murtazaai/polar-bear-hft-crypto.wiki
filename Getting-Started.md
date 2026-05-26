@@ -27,7 +27,7 @@ cp .env.example .env
 #   ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-The project runs in **dry-run mode by default** - all exchange demos generate valid signed requests using placeholder credentials, but no live orders are placed.
+The project runs in **dry-run mode by default** - all exchange demos generate cryptographically valid signed requests using placeholder credentials, but no live orders are placed.
 
 ---
 
@@ -84,14 +84,14 @@ cargo run -- --help
 ║         CRYPTOGRAPHIC PRIMITIVES - FORWARD-ENGINEERING          ║
 ╚══════════════════════════════════════════════════════════════════╝
 
-── ECDSA / secp256k1  (FIPS 186-5)  ──────────────────────────────
+── ECDSA / secp256k1 (Binance · Kraken · OKX · Bybit · Coinbase · KuCoin) ──
   Private key (32 B): 3f8a21c4b9d07e12…
   Public key  (33 B, compressed): 027a4f...
   Message    : BTC/USDT BUY 0.001 @ 65000 [testnet]
   Signature  : 4a8f1b2c9e7d3a0f…
   Verify ✓   : true
 
-── Ed25519 / Curve25519  (RFC 8032)  ──────────────────────────────
+── Ed25519 / Curve25519 (Hyperliquid · Solana-style) ──────────────
   Deterministic (same msg → same sig): true
   Verify ✓   : true
 
@@ -139,6 +139,9 @@ cargo test -- --nocapture
 cargo test --test crypto_tests
 cargo test --test exchange_auth_tests
 
+# Single test by name
+cargo test --test crypto_tests -- hmac_sha256_nist_test_vector
+
 # Live Anthropic provider tests (API key required, skipped in CI)
 ANTHROPIC_API_KEY=sk-ant-... \
     cargo test --test providers --features ai-agent -- --ignored --test-threads=1
@@ -159,9 +162,22 @@ cargo doc --open                                   # browse API docs locally
 
 ---
 
+## Zed IDE
+
+If you use [Zed](https://zed.dev/), the `.zed/` directory contains a complete project configuration:
+
+- **`settings.json`** - rust-analyzer tuned for this project (clippy check, separate analyzer target dir, inlay hints, format-on-save)
+- **`tasks.json`** - 29 pre-configured tasks (build variants, test targets, examples, CI gate)
+- **`debug.json`** - 12 CodeLLDB debug configurations for every binary, test, and example target
+
+Open the project in Zed and use `Ctrl+Shift+P → task: spawn` to browse available tasks.
+
+---
+
 ## Next steps
 
 - Read **[Architecture](Architecture)** to understand the module structure
 - Read **[Cryptographic Primitives](Cryptographic-Primitives)** for the math behind ECDSA and Ed25519
 - Read **[Exchange Authentication](Exchange-Authentication)** for per-exchange signing details
 - Read **[Configuration](Configuration)** to set up real API keys
+- Read **[CI and Tooling](CI-and-Tooling)** for the full toolchain setup

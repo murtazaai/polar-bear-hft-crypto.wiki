@@ -1,13 +1,12 @@
 # polar-bear-hft-crypto Wiki
 
-> **Polar Bear Systems** · Technology Lead · [Murtaza Ali Imtiaz](https://github.com/murtazaai) · July 2019 – present
-> Proprietary software - see [LICENSE](https://github.com/murtazaai/polar-bear-rig-hft/blob/main/LICENSE)
+> **Polar Bear Systems** · Technology Lead · [Murtaza Ali Imtiaz](https://github.com/murtazaai) · July 2019 – present  
+> Proprietary software - see [LICENSE-PBS](https://github.com/murtazaai/polar-bear-hft-crypto/blob/main/LICENSE-PBS)
 
-[![Rust](https://img.shields.io/badge/rust-1.85.0+-orange)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/rust-1.93.1+-orange)](https://www.rust-lang.org/)
 [![Edition](https://img.shields.io/badge/Edition-2024-blue)](https://doc.rust-lang.org/edition-guide/)
-[![rig-core](https://img.shields.io/badge/rig--core-0.36+-purple)](https://rig.rs)
-[![Solana](https://img.shields.io/badge/Solana-Devnet-9945FF)](https://solana.com)
-[![License: PBS](https://img.shields.io/badge/license-PBS-blue)](https://github.com/murtazaai/polar-bear-rig-onchain/blob/main/LICENSE-PBS)
+[![rig-core](https://img.shields.io/badge/rig--core-0.37+-purple)](https://rig.rs)
+[![License: PBS](https://img.shields.io/badge/license-PBS-blue)](https://github.com/murtazaai/polar-bear-hft-crypto/blob/main/LICENSE-PBS)
 
 > **Cryptographic signing layer for high-frequency trading**  
 > ECDSA / Ed25519 forward-engineering · 7-exchange API authentication · Rig (ARC) AI agent  
@@ -35,7 +34,7 @@ Every algorithm is implemented with full mathematical commentary derived from th
 | **[API Reference](API-Reference)** | Public types, traits, and functions |
 | **[Testing](Testing)** | Full test inventory, running live tests |
 | **[Configuration](Configuration)** | Environment variables, `.env` file, dry-run mode |
-| **[CI and Tooling](CI-and-Tooling)** | GitHub Actions, rustfmt, clippy, MSRV |
+| **[CI and Tooling](CI-and-Tooling)** | GitHub Actions, rustfmt, clippy, Zed IDE, MSRV |
 | **[Contributing](Contributing)** | Dev workflow, code style, adding a new exchange |
 | **[Security](Security)** | Key management, secret hygiene, side-channel notes |
 | **[Changelog](Changelog)** | Version history |
@@ -48,8 +47,8 @@ Every algorithm is implemented with full mathematical commentary derived from th
 ```bash
 git clone https://github.com/murtazaai/polar-bear-hft-crypto
 cd polar-bear-hft-crypto
-cargo run                         # ECDSA + Ed25519 + 7-exchange dry-run demo
-cargo test                        # 52 deterministic tests - no API key needed
+cargo run          # ECDSA + Ed25519 + 7-exchange dry-run demo
+cargo test         # 52 deterministic tests - no API key needed
 ```
 
 ---
@@ -58,12 +57,13 @@ cargo test                        # 52 deterministic tests - no API key needed
 
 ```
 src/
-  crypto/       ← ECDSA, Ed25519, HMAC primitives
+  crypto/       ← ECDSA, Ed25519, HMAC primitives (forward-engineered from spec)
   exchange/     ← 7 exchange auth adapters (ExchangeAuth trait)
   agent/        ← Rig AI agent (--features ai-agent)
 tests/          ← integration tests + live provider tests
-examples/       ← runnable demos
-docs/           ← architecture and DSA math docs
+examples/       ← runnable demos (crypto_demo, exchange_demo, agent_demo)
+docs/           ← architecture diagram, DSA math reference
+.zed/           ← settings.json, tasks.json, debug.json (Zed IDE)
 ```
 
 ---

@@ -12,7 +12,7 @@ Root-cause analysis of all resolved issues in `polar-bear-hft-crypto`. Each entr
 
 ### Symptom
 
-Attempting to call `self.client.agent(...)` on `HftAgent` produced a compiler error **E0599** ("no method named `agent` found for type `Arc<anthropic::Client>`").
+Calling `self.client.agent(...)` on `HftAgent` produced compiler error **E0599** ("no method named `agent` found for type `Arc<anthropic::Client>`").
 
 ### Root cause
 
@@ -34,7 +34,7 @@ impl HftAgent {
 }
 ```
 
-In rig-core ≥ 0.36, `.agent()` is a method on the `CompletionClient` trait, which is implemented by `anthropic::Client` - not by `Arc<anthropic::Client>`. Rust's trait method resolution does not search through `Arc` wrappers.
+In rig-core ≥ 0.36, `.agent()` is a method on the `CompletionClient` trait, which is implemented by `anthropic::Client` directly - not by `Arc<anthropic::Client>`. Rust's trait method resolution does not search through `Arc` wrappers.
 
 Additionally, `Arc` was unnecessary: the client is consumed immediately by `.agent().preamble().build()` within `analyse_trade` and is never shared across threads.
 
@@ -73,17 +73,16 @@ Even after removing `Arc`, `.agent()` still failed to resolve with E0599.
 
 In rig-core ≥ 0.36, `.agent()` is defined on the `CompletionClient` trait and client construction requires `ProviderClient` in scope. Rust's method resolution only finds trait methods when the trait is explicitly imported via a `use` item - it does not search all transitive trait implementations automatically.
 
-The original import was:
+The original import was incomplete:
 
 ```rust
-// v0.1.0 - incomplete
-use rig::{
+// v0.1.0 - incomplete import
+use rig_core::{
     completion::Prompt,
     providers::anthropic,
 };
+// CompletionClient and ProviderClient were not imported
 ```
-
-Neither `CompletionClient` nor `ProviderClient` was in scope.
 
 ### Fix
 
@@ -91,14 +90,14 @@ Add both traits to the import block:
 
 ```rust
 // v0.2.0 - correct
-use rig::{
+use rig_core::{
     client::{CompletionClient, ProviderClient},
     completion::Prompt,
     providers::anthropic,
 };
 ```
 
-This matches the canonical import in all official rig 0.36+ documentation and examples.
+This matches the canonical import in all official rig-core 0.36+ documentation and examples. Note the crate is `rig_core` (underscore), not `rig` (the workspace alias used in some older examples).
 
 ---
 
@@ -132,10 +131,10 @@ Relax all four to semver-compatible (`^`) ranges:
 
 ```toml
 # v0.2.0 - correct
-ed25519-dalek = { version = "^2",   features = ["rand_core"] }
+ed25519-dalek = { version = "^2",  features = ["rand_core"] }
 hmac          = "^0.12"
 sha2          = "^0.10"
-clap          = { version = "^4",   features = ["derive"] }
+clap          = { version = "^4",  features = ["derive"] }
 ```
 
 ---
@@ -174,7 +173,7 @@ Running `HftAgent::new()` or any example that calls `dotenvy::dotenv()` produced
 
 ### Root cause
 
-The project reads environment variables for API keys in development but had no mechanism for loading a `.env` file. The `dotenvy` crate was used in the `hft_agent.rs` implementation and in examples but was absent from `Cargo.toml`.
+The project reads environment variables for API keys in development but had no mechanism for loading a `.env` file. The `dotenvy` crate was used in `hft_agent.rs` and in examples but was absent from `Cargo.toml`.
 
 ### Fix
 

@@ -29,11 +29,15 @@ User trade proposal
     ▼
 HftAgent::analyse_trade(symbol, side, quantity, price, exchange)
     │
-    ├── rig-core 0.37 CompletionClient
-    │   model: claude-sonnet-4-6
+    ├── rig-core ^0.37 CompletionClient
+    │   model:    claude-sonnet-4-6
     │   preamble: structured JSON enforcer
     │
     └──▶ Response: { action, reason, risk_level, exchange }
+             │
+             ▼
+    Exchange crypto layer
+    (signs via ECDSA / Ed25519 / HMAC-SHA256)
 ```
 
 ---
@@ -47,24 +51,30 @@ HftAgent::analyse_trade(symbol, side, quantity, price, exchange)
 ```rust
 use polar_bear_hft_crypto::agent::hft_agent::HftAgent;
 
-let agent = HftAgent::new()?;      // reads ANTHROPIC_API_KEY from env
+let agent = HftAgent::new()?;   // reads ANTHROPIC_API_KEY from env; returns Result<Self>
 ```
 
-`new()` calls `dotenvy::dotenv().ok()` so a local `.env` file is loaded automatically in development. It returns `Result<Self>` - if `ANTHROPIC_API_KEY` is absent, construction fails with a clear error.
+`new()` calls `dotenvy::dotenv().ok()` first, so a local `.env` file is automatically loaded in development. It returns `Result<Self>` - if `ANTHROPIC_API_KEY` is absent, construction fails with a clear error.
 
-### Required trait imports
-
-Both `CompletionClient` and `ProviderClient` must be in scope for `.agent()` to resolve on `anthropic::Client` in rig-core ≥ 0.36. These are imported internally inside `hft_agent.rs`:
+A `Default` impl is also provided for convenience (panics if the key is absent):
 
 ```rust
-use rig::{
+let agent = HftAgent::default();
+```
+
+### Required trait imports (internal)
+
+In rig-core ≥ 0.36, `.agent()` is a method on the `CompletionClient` trait, not an inherent method on `anthropic::Client`. The implementation imports both required traits from `rig_core` (not `rig`):
+
+```rust
+use rig_core::{
     client::{CompletionClient, ProviderClient},
     completion::Prompt,
     providers::anthropic,
 };
 ```
 
-> **Why not `Arc<Client>`?** Wrapping the client in `Arc` produces `Arc<anthropic::Client>` - a type on which `.agent()` cannot be resolved because the trait is not implemented for the `Arc` wrapper. The client is stored directly and consumed per call. See [Bug Fixes](Bug-Fixes) for root-cause details.
+> **Why not `Arc<Client>`?** Wrapping the client in `Arc` produces `Arc<anthropic::Client>` - a type on which `.agent()` cannot be resolved because the `CompletionClient` trait is implemented for `Client` directly, not for the `Arc` wrapper. The client is stored as `anthropic::Client` and consumed per call. See [Bug Fixes](Bug-Fixes) for the full root-cause analysis.
 
 ### `analyse_trade`
 
@@ -150,8 +160,10 @@ ANTHROPIC_API_KEY=sk-ant-... \
 | Test | Asserts |
 |------|---------|
 | `test_live_agent_returns_valid_json` | Response is valid JSON with all 4 required keys |
-| `test_live_agent_action_is_valid_enum` | `action` ∈ `{execute, skip, wait}` |
-| `test_live_agent_risk_level_is_valid_enum` | `risk_level` ∈ `{low, medium, high}` |
+| `test_live_agent_action_is_valid_enum` | `action` ∈ `{"execute", "skip", "wait"}` |
+| `test_live_agent_risk_level_is_valid_enum` | `risk_level` ∈ `{"low", "medium", "high"}` |
+
+Use `--test-threads=1` to avoid concurrent API calls hitting rate limits.
 
 ---
 
@@ -166,7 +178,7 @@ See [Configuration](Configuration) for the full `.env.example` template.
 
 ---
 
-## Integration with exchange layer
+## Integration with the exchange layer
 
 The agent is designed to sit above the exchange layer in a full HFT pipeline:
 
