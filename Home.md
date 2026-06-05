@@ -1,6 +1,6 @@
 # polar-bear-hft-crypto Wiki
 
-> **Polar Bear Systems** · Technology Lead · [Murtaza Ali Imtiaz](https://github.com/murtazaai) · July 2019 – present  
+> **Polar Bear (🍨)** · Technology Lead · [Murtaza Ali Imtiaz](https://github.com/murtazaai) · July 2019 – present  
 > Proprietary software - see [LICENSE-PBS](https://github.com/murtazaai/polar-bear-hft-crypto/blob/main/LICENSE-PBS)
 
 [![Rust](https://img.shields.io/badge/rust-1.93.1+-orange)](https://www.rust-lang.org/)
@@ -10,7 +10,7 @@
 
 > **Cryptographic signing layer for high-frequency trading**  
 > ECDSA / Ed25519 forward-engineering · 7-exchange API authentication · Rig (ARC) AI agent  
-> Polar Bear Systems · Technology Lead: Murtaza Ali Imtiaz
+> Polar Bear (🍨) · Technology Lead: Murtaza Ali Imtiaz
 
 ---
 
@@ -78,4 +78,4 @@ docs/           ← architecture diagram, DSA math reference
 
 ---
 
-© 2026 [Murtaza Ali Imtiaz](https://github.com/murtazaai) · Polar Bear Systems
+© 2026 [Murtaza Ali Imtiaz](https://github.com/murtazaai) · Polar Bear (🍨)

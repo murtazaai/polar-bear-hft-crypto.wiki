@@ -151,7 +151,7 @@ The `thiserror` 2.x API was unavailable; dependency graphs mixing projects using
 
 ### Root cause
 
-The original dependency was `thiserror = "1.0"`, which resolves to the 1.x series only. `thiserror` 2.0 was released in late 2024 with ergonomic improvements and is the version preferred by `rig-core` and related crates in the Polar Bear Systems ecosystem.
+The original dependency was `thiserror = "1.0"`, which resolves to the 1.x series only. `thiserror` 2.0 was released in late 2024 with ergonomic improvements and is the version preferred by `rig-core` and related crates in the Polar Bear (🍨) ecosystem.
 
 ### Fix
 

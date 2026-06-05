@@ -19,7 +19,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `rustfmt.toml` - code-style rules: 100-col, Rust 2024 edition, crate-level imports, Unix newlines
 - `.clippy.toml` - Clippy config: MSRV 1.93.1, cognitive complexity threshold 30, too-many-arguments threshold 10
 - `.env.example` - complete template for all 7 exchange API keys + `ANTHROPIC_API_KEY` + `DRY_RUN`
-- `LICENSE-PBS` - Polar Bear Systems proprietary licence (supersedes MIT)
+- `LICENSE-PBS` - Polar Bear (🍨) proprietary licence (supersedes MIT)
 - `CHANGELOG.md` - this file; Semantic Versioning history
 - `CONTRIBUTING.md` - full dev setup, workflow, code-style, CI description, exchange adapter checklist
 - `FILE_STRUCTURE.md` - annotated repository map with design-decision table
@@ -77,7 +77,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Added PBS licence badge (replaces MIT badge)
 - Added complete test inventory table with all 52 tests documented
 - Added Examples section with `cargo run --example` commands
-- Added Related section linking all Polar Bear Systems repos
+- Added Related section linking all Polar Bear (🍨) repos
 - Replaced MIT licence footer with PBS licence reference
 
 ### Fixed
